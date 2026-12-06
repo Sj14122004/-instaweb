@@ -107,9 +107,20 @@ class SourceReader
             $res = Http::withHeaders([
                 'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36',
                 'Accept-Language' => 'en-IN,en;q=0.9',
-            ])->timeout(15)->withOptions(['allow_redirects' => ['max' => 5, 'track_redirects' => true]])->get($url);
+            ])->timeout(15)->withOptions(['allow_redirects' => [
+                'max' => 5,
+                'track_redirects' => true,
+                // Check every redirect too, so a link can't bounce us into the internal network.
+                'on_redirect' => function ($request, $response, $uri) {
+                    if (! $this->isPublicUrl((string) $uri)) {
+                        throw new \RuntimeException('Redirect to a non-public address blocked.');
+                    }
+                },
+            ]])->get($url);
         } catch (ConnectionException) {
             return ['ok' => false, 'text' => '', 'reason' => 'the site did not respond'];
+        } catch (Throwable) {
+            return ['ok' => false, 'text' => '', 'reason' => 'it redirected to an address we do not read'];
         }
 
         // 999 = LinkedIn's "no bots" code

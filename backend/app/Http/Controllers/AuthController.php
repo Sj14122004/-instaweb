@@ -113,10 +113,14 @@ class AuthController extends Controller
             abort(403, 'Could not verify you are human right now. Please try again.');
         }
 
+        // Cloudflare's always-pass TEST keys (in .env.example) report hostname "example.com" and no action.
+        // Allow them for local development only; production must use real keys.
+        $testKey = ($result['metadata']['result_with_testing_key'] ?? false) === true;
+
         // Accept only a fresh, valid token made for this form on one of our hostnames.
-        $ok = ($result['success'] ?? false) === true
-            && ($result['action'] ?? null) === $action
-            && in_array($result['hostname'] ?? null, $hostnames, true);
+        $ok = ($result['success'] ?? false) === true && ($testKey
+            ? ! app()->environment('production')
+            : ($result['action'] ?? null) === $action && in_array($result['hostname'] ?? null, $hostnames, true));
 
         if (! $ok) {
             // Record why (no secret or token is logged), so a failure can be diagnosed.
