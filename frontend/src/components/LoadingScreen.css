@@ -1,0 +1,55 @@
+/* Full-screen loader: moving 3D background + neural sphere + label (moved unchanged from Home.css) */
+/* Loading screen: label + indeterminate bar under the neural sphere */
+/* Plain dark backdrop: covers the app-wide AI background image so only the sphere shows */
+.home-loading-screen {
+  z-index: 50;
+  background: #020617;
+}
+.home-loading {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(32px, 9vh, 90px);
+  transform: translateX(-50%);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.home-loading-text {
+  margin: 0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  color: #a5f3fc;
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
+  animation: home-loading-in 0.4s ease both;
+}
+.home-loading-dots span {
+  animation: home-loading-dot 1.2s infinite;
+}
+.home-loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.home-loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+.home-loading-bar {
+  position: relative;
+  width: 200px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(120, 140, 255, 0.18);
+}
+.home-loading-bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #60a5fa, #a78bfa, #ec4899);
+  animation: home-loading-slide 1.3s ease-in-out infinite;
+}
+@keyframes home-loading-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes home-loading-dot { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+@keyframes home-loading-slide { from { left: -40%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .home-loading-text, .home-loading-dots span, .home-loading-bar span { animation: none; }
+  .home-loading-bar span { left: 30%; }
+}

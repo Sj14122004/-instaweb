@@ -1,0 +1,76 @@
+/* Answer-questions pop-up: reuses the logs pop-up frame (LogsPanel.css). */
+.qp-panel { width: min(640px, 100%); }
+.qp-sub { margin: -6px 0 0; color: #9aa0bd; font-size: 14px; }
+
+.qp-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.qp-q fieldset {
+  margin: 0;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  background: rgba(251, 191, 36, 0.05);
+}
+.qp-q legend {
+  float: left; /* keeps the legend inside the box */
+  width: 100%;
+  margin-bottom: 4px;
+  font-weight: 600;
+  color: #fde68a;
+}
+.qp-opt {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 9px 12px;
+  color: #d6d9ee;
+  border-radius: 10px;
+  border: 1px solid rgba(140, 150, 255, 0.2);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.qp-opt:hover { border-color: rgba(167, 139, 250, 0.6); }
+.qp-opt.on { border-color: #a78bfa; background: rgba(167, 139, 250, 0.12); }
+.qp-opt input[type='radio'] { accent-color: #a78bfa; margin: 0; }
+.qp-other {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 7px 10px;
+  font: inherit;
+  color: #f4f5ff;
+  border-radius: 8px;
+  border: 1px solid rgba(140, 150, 255, 0.3);
+  background: rgba(2, 6, 23, 0.6);
+}
+.qp-other:focus { outline: none; border-color: #a78bfa; }
+
+.qp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.qp-count { color: #9aa0bd; font-size: 14px; }
+.qp-submit {
+  padding: 10px 18px;
+  font-weight: 600;
+  color: #fff;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(90deg, #6366f1, #a855f7);
+  cursor: pointer;
+}
+.qp-submit:disabled { opacity: 0.5; cursor: default; }

@@ -1,0 +1,29 @@
+.binary-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: #020617;
+  animation: binary-in 0.3s ease both;
+}
+.binary-rain canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.binary-text {
+  position: relative;
+  margin: 0;
+  padding: 12px 22px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 17px;
+  color: #a5f3fc;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.8);
+  border: 1px solid rgba(140, 150, 255, 0.3);
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.6);
+  box-shadow: 0 0 40px rgba(99, 102, 241, 0.3);
+}
+@keyframes binary-in { from { opacity: 0; } }

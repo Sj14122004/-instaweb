@@ -1,0 +1,240 @@
+/* Normal scrolling page: the first screen is the main area, the footer sits below it. */
+.home {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.home-main {
+  min-height: 100svh; /* at least the first screen, so the footer is only seen after scrolling */
+}
+
+/* ---------- Navbar ---------- */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  background: rgba(10, 12, 35, 0.6);
+  backdrop-filter: blur(14px);
+}
+
+/* ---------- AI menu button ---------- */
+.ai-menu-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  color: white;
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+  box-shadow: 0 0 18px rgba(139, 92, 246, 0.45);
+  transition: transform 0.15s, box-shadow 0.2s;
+  isolation: isolate;
+}
+.ai-menu-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 28px rgba(139, 92, 246, 0.75);
+}
+.ai-menu-btn:focus-visible {
+  outline: 2px solid #a5f3fc;
+  outline-offset: 3px;
+}
+
+/* spinning gradient ring (visible while "charging") */
+.ai-menu-btn::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: 14px;
+  background: conic-gradient(from 0deg, #60a5fa, #a78bfa, #f472b6, #22d3ee, #60a5fa);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+/* expanding pulse ring */
+.ai-menu-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  border: 2px solid #a78bfa;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ai-menu-btn.opening::before {
+  opacity: 1;
+  animation: ring-spin 0.45s linear;
+}
+.ai-menu-btn.opening::after {
+  animation: pulse-out 0.45s ease-out;
+}
+.ai-menu-btn.opening {
+  animation: charge 0.45s ease-in-out;
+}
+/* Hide the button while the sidebar is open (close via backdrop click or Esc). */
+.ai-menu-btn.open {
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* hamburger -> X */
+.ai-menu-icon {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 14px;
+  margin: 0 auto;
+}
+.ai-menu-icon span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.25s ease, opacity 0.2s ease, top 0.25s ease;
+}
+.ai-menu-icon span:nth-child(1) { top: 0; }
+.ai-menu-icon span:nth-child(2) { top: 6px; }
+.ai-menu-icon span:nth-child(3) { top: 12px; }
+
+.ai-menu-btn.opening .ai-menu-icon span:nth-child(2) { opacity: 0.3; }
+.ai-menu-btn.open .ai-menu-icon span:nth-child(1) { top: 6px; transform: rotate(45deg); }
+.ai-menu-btn.open .ai-menu-icon span:nth-child(2) { opacity: 0; }
+.ai-menu-btn.open .ai-menu-icon span:nth-child(3) { top: 6px; transform: rotate(-45deg); }
+
+/* ---------- Sidebar ---------- */
+/* Floating panel: gap from every edge, rounded, glowing border. */
+.sidebar {
+  --gap: 16px;
+  position: fixed;
+  /* same gap below the navbar and above the footer, so it sits centred */
+  top: calc(64px + var(--gap));
+  bottom: calc(64px + var(--gap));
+  left: var(--gap);
+  z-index: 20;
+  width: 280px;
+  max-width: calc(85vw - var(--gap));
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(10, 12, 35, 0.8);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.5),
+    0 0 50px rgba(99, 102, 241, 0.35);
+  transform: translateX(calc(-100% - 2 * var(--gap))) scale(0.96);
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+.sidebar.open {
+  transform: translateX(0) scale(1);
+  opacity: 1;
+}
+
+/* glowing gradient border all the way round */
+.sidebar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: linear-gradient(160deg, #60a5fa, #a78bfa, #f472b6);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.7;
+  pointer-events: none;
+}
+/* light sweep that runs once when it opens */
+.sidebar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 120px;
+  top: -120px;
+  background: linear-gradient(180deg, transparent, rgba(167, 139, 250, 0.25), transparent);
+  pointer-events: none;
+}
+.sidebar.open::after {
+  animation: scan 0.9s ease-out 0.15s;
+}
+
+/* ✕ close button, top-right of the sidebar */
+.sidebar-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(140, 150, 255, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+  color: #c7cbe0;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.sidebar-close svg {
+  width: 14px;
+  height: 14px;
+}
+.sidebar-close:hover,
+.sidebar-close:focus-visible {
+  color: #f4f5ff;
+  border-color: #a78bfa;
+  box-shadow: 0 0 16px rgba(167, 139, 250, 0.6);
+  transform: rotate(90deg);
+  outline: none;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 64px 0 0 0;
+  z-index: 10;
+  background: rgba(2, 3, 10, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.sidebar-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---------- Animations ---------- */
+@keyframes ring-spin { to { transform: rotate(360deg); } }
+@keyframes pulse-out {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+@keyframes charge {
+  0% { transform: scale(1); }
+  40% { transform: scale(0.9); }
+  100% { transform: scale(1.05); }
+}
+@keyframes scan {
+  from { top: -120px; }
+  to { top: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-menu-btn.opening,
+  .ai-menu-btn.opening::before,
+  .ai-menu-btn.opening::after,
+  .sidebar.open::after { animation: none; }
+  .sidebar { transition: opacity 0.2s ease; }
+}

@@ -1,0 +1,60 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: instaweb-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: ./docker/php
+    container_name: instaweb-app
+    working_dir: /var/www/backend
+    volumes:
+      - ./backend:/var/www/backend
+      # Laravel's libraries live inside Docker, not on the Windows folder: reading thousands of
+      # files through the Windows mount made every request take 5-15 seconds.
+      - vendor:/var/www/backend/vendor
+    ports:
+      - "8000:8000"
+    environment:
+      # several workers, so progress polling works while a request is running
+      PHP_CLI_SERVER_WORKERS: "4"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    # Install the libraries into the Docker volume (quick when already there), then serve.
+    command: ["sh", "-c", "composer install --no-interaction --prefer-dist --no-progress && php artisan serve --host=0.0.0.0 --port=8000"]
+
+  # Background worker that runs website builds (BuildSite job).
+  # Restart it after changing backend code: docker compose restart queue
+  queue:
+    build: ./docker/php
+    container_name: instaweb-queue
+    working_dir: /var/www/backend
+    volumes:
+      - ./backend:/var/www/backend
+      - vendor:/var/www/backend/vendor
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+    # Wait until the app container has installed the libraries.
+    command: ["sh", "-c", "until [ -f vendor/autoload.php ]; do sleep 2; done; php artisan queue:work --tries=1 --timeout=600 --sleep=1"]
+
+volumes:
+  mysql-data:
+  vendor:

@@ -1,0 +1,101 @@
+.logs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  background: rgba(2, 6, 23, 0.7);
+  backdrop-filter: blur(4px);
+  animation: logs-fade 0.2s ease both;
+}
+
+.logs-panel {
+  width: min(820px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  box-sizing: border-box;
+  text-align: left;
+  border-radius: 20px;
+  border: 1px solid rgba(140, 150, 255, 0.25);
+  background: rgba(6, 9, 28, 0.95);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 50px rgba(99, 102, 241, 0.25);
+  animation: logs-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.logs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logs-head h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #f4f5ff;
+}
+.logs-close {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 13px;
+  color: #9aa0bd;
+  border-radius: 9px;
+  border: 1px solid rgba(140, 150, 255, 0.25);
+  background: transparent;
+  cursor: pointer;
+}
+.logs-close:hover {
+  color: #f4f5ff;
+  border-color: #a78bfa;
+}
+
+.logs-note { margin: 0; color: #9aa0bd; }
+.logs-note.error { color: #fca5a5; }
+
+.logs-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13.5px;
+}
+.log {
+  display: grid;
+  grid-template-columns: auto 44px 1fr;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border-left: 3px solid transparent;
+  background: rgba(255, 255, 255, 0.02);
+}
+.log-time { color: #6b7194; }
+.log-pct { color: #8b91b0; text-align: right; }
+.log-msg { color: #d6d9ee; word-break: break-word; }
+.log-success { border-left-color: #22c55e; }
+.log-success .log-msg { color: #86efac; }
+.log-warn { border-left-color: #fbbf24; background: rgba(251, 191, 36, 0.06); }
+.log-warn .log-msg { color: #fde68a; }
+.log-error { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.08); }
+.log-error .log-msg { color: #fca5a5; }
+
+@media (max-width: 560px) {
+  .log { grid-template-columns: 40px 1fr; }
+  .log-time { display: none; }
+}
+
+@keyframes logs-fade { from { opacity: 0; } }
+@keyframes logs-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
