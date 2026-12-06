@@ -8,7 +8,7 @@ InstaWeb turns what a local business already has (a PDF menu, a price list, a Go
 - **Frontend:** React 19 + TypeScript (Vite).
 - **AI:** Google Gemini, which has a free API key. It uses Google Search grounding for the web search.
 
-Demo video: _add link here_
+**Demo video (5 min, building sites for 2 real businesses):** <https://drive.google.com/file/d/1ox1Bn7R3kfYiB-61tr3GTvOVSj9s_L4O/view?usp=sharing>
 
 ---
 
